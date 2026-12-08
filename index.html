@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Makine Üretim Takip</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><h1>Makine Üretim Takip</h1><p>Günlük makine üretim kayıtları</p></div><button id="loginOpen" class="secondary">Yetkili girişi</button></header>
+<main>
+  <section class="toolbar">
+    <label>Tarih <input id="date" type="date"></label>
+    <button id="refresh">Yenile</button>
+    <span id="status" role="status"></span>
+  </section>
+  <section class="summary">
+    <div><small>Makine sayısı</small><strong id="machineCount">—</strong></div>
+    <div><small>A toplamı</small><strong id="sumA">0</strong></div>
+    <div><small>B toplamı</small><strong id="sumB">0</strong></div>
+    <div><small>Genel toplam</small><strong id="grandTotal">0</strong></div>
+  </section>
+  <section class="panel">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Makine</th><th>A</th><th>B</th><th>Makine toplamı</th><th id="actionHead" hidden>İşlem</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="5">Yükleniyor…</td></tr></tbody>
+      <tfoot><tr><th>GENEL TOPLAM</th><th id="footA">0</th><th id="footB">0</th><th id="footTotal">0</th><th></th></tr></tfoot>
+    </table></div>
+  </section>
+  <section id="loginPanel" class="panel login" hidden>
+    <h2>Yetkili girişi</h2>
+    <label>E-posta <input id="email" type="email" autocomplete="username"></label>
+    <label>Şifre <input id="password" type="password" autocomplete="current-password"></label>
+    <div class="actions"><button id="login">Giriş yap</button><button id="logout" class="secondary" hidden>Çıkış yap</button><button id="loginClose" class="secondary">Kapat</button></div>
+    <p id="authStatus"></p>
+  </section>
+  <p class="note">Herkes kayıtları görüntüleyebilir. Veri ekleme, düzenleme ve silme yalnızca yetkili hesapla yapılabilir.</p>
+</main>
+<script type="module" src="app.js"></script>
+</body></html>
