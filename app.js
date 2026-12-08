@@ -93,7 +93,7 @@ async function refreshAuth(){
   $('loginOpen').textContent=isAdmin?'Hesap':'Yetkili girişi';
   $('logout').hidden=!isAdmin;
   $('login').hidden=isAdmin;
-  $('email').hidden=isAdmin;$('password').hidden=isAdmin;
+  $('sicil').hidden=isAdmin;$('password').hidden=isAdmin;
   $('actionHead').hidden=!isAdmin;
   await loadRecords();
 }
@@ -102,10 +102,32 @@ $('date').onchange=()=>loadRecords().catch(e=>status(e.message));
 $('loginOpen').onclick=()=>{$('loginPanel').hidden=false;};
 $('loginClose').onclick=()=>{$('loginPanel').hidden=true;};
 $('login').onclick=async()=>{
+  const sicil=$('sicil').value.trim();
+  const password=$('password').value;
   $('authStatus').textContent='Giriş yapılıyor…';
-  const {error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});
-  $('authStatus').textContent=error?error.message:'Giriş başarılı.';
-  if(!error){await refreshAuth();$('loginPanel').hidden=true;}
+  $('login').disabled=true;
+  try {
+    const response=await fetch(`${SUPABASE_URL}/functions/v1/sicil-login`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},
+      body:JSON.stringify({sicil,password})
+    });
+    const result=await response.json();
+    if(!response.ok) throw new Error(result.error||'Sicil veya şifre hatalı.');
+    const {error}=await sb.auth.setSession({
+      access_token:result.access_token,
+      refresh_token:result.refresh_token
+    });
+    if(error) throw error;
+    $('authStatus').textContent='Giriş başarılı.';
+    await refreshAuth();
+    $('loginPanel').hidden=true;
+    $('password').value='';
+  } catch(error) {
+    $('authStatus').textContent=error.message||'Giriş yapılamadı.';
+  } finally {
+    $('login').disabled=false;
+  }
 };
 $('logout').onclick=async()=>{await sb.auth.signOut();await refreshAuth();};
 sb.auth.onAuthStateChange(()=>{refreshAuth().catch(e=>status(e.message));});
